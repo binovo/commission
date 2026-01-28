@@ -127,11 +127,14 @@ class SaleCommissionMakeSettle(models.TransientModel):
             return {"type": "ir.actions.act_window_close"}
 
     def _get_agent_lines(self, agent, date_to_agent):
+        domain = self._prepare_agent_lines_domain(agent, date_to_agent)
         return self.env["account.invoice.line.agent"].search(
-            [
-                ("invoice_date", "<", date_to_agent),
-                ("agent", "=", agent.id),
-                ("settled", "=", False),
-            ],
-            order="invoice_date",
+            domain, order="invoice_date"
         )
+
+    def _prepare_agent_lines_domain(self, agent, date_to_agent):
+        return [
+            ("invoice_date", "<", date_to_agent),
+            ("agent", "=", agent.id),
+            ("settled", "=", False),
+        ]
